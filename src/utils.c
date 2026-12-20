@@ -53,7 +53,12 @@ InputResult promptString(FILE *in, FILE *out, const char *prompt, char *buffer, 
     if (fflush(out) == EOF)
         return INPUT_ERROR;
 
-    return readLine(in, buffer, size);
+    InputResult result = readLine(in, buffer, size);
+
+    if (result == INPUT_TOO_LONG)
+        fprintf(out, "Input too long.\n");
+
+    return result;
 }
 
 bool parseUint32(const char *str, uint32_t *out) {

@@ -949,6 +949,8 @@ void handleCommand(Session *s, char *input) {
     sscanf(input, "%31s", command);
     toUpperCase(command);
 
+    UserId userId = s->currentUser;
+    bool known = true;
     UserInfo info;
 
     if (isLoggedIn(s) && getUserById(s->db, s->currentUser, &info) != RESULT_OK) {
@@ -1023,5 +1025,13 @@ void handleCommand(Session *s, char *input) {
         s->active = false;
     } else {
         fprintf(s->out, "Unknown command. Type HELP for a list.\n");
+        known = false;
     }
+
+    // Never log the raw input, it may contain a password
+
+    if (known)
+        logMessage(LOG_DEBUG, userId, "Command from %s: %s", s->address, command);
+    else
+        logMessage(LOG_DEBUG, userId, "Unknown command from %s", s->address);
 }
