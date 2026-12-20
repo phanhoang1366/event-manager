@@ -14,6 +14,11 @@ InputResult readLine(FILE *stream, char *buffer, size_t size) {
 
     size_t length = strlen(buffer);
 
+    // fgets never returns an empty string, so the line started with a NUL byte
+
+    if (length == 0)
+        return INPUT_ERROR;
+
     // A full buffer without a newline could be an exactly-full line or an
     // oversized one: peek one more character to tell the two apart
 
@@ -48,7 +53,12 @@ InputResult promptString(FILE *in, FILE *out, const char *prompt, char *buffer, 
     if (fflush(out) == EOF)
         return INPUT_ERROR;
 
-    return readLine(in, buffer, size);
+    InputResult result = readLine(in, buffer, size);
+
+    if (result == INPUT_TOO_LONG)
+        fprintf(out, "Input too long.\n");
+
+    return result;
 }
 
 bool parseUint32(const char *str, uint32_t *out) {

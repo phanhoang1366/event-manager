@@ -2,6 +2,7 @@
 #include "database_internal.h"
 #include "config.h"
 
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -67,8 +68,13 @@ Result loadDatabase(Database *db, const char *path) {
     Result result = RESULT_OK;
 
     if (!file) {
+        // Only a missing file means a fresh start, anything else could hide a
+        // good database that the next save would overwrite
+
+        result = errno == ENOENT ? RESULT_NOT_FOUND : RESULT_IO_ERROR;
+
         pthread_mutex_unlock(&db->mutex);
-        return RESULT_NOT_FOUND;
+        return result;
     }
 
     DatabaseHeader header;

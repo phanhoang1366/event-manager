@@ -22,7 +22,7 @@ SRC := $(wildcard src/*.c)
 OBJ := $(SRC:src/%.c=build/%.o)
 DEP := $(OBJ:.o=.d)
 
-.PHONY: all clean run
+.PHONY: all clean run test
 
 all: $(TARGET)
 
@@ -38,6 +38,9 @@ build:
 run: $(TARGET)
 	mkdir -p data
 	./$(TARGET)
+
+test: $(TARGET)
+	sh tests/run.sh ./$(TARGET)
 
 clean:
 	rm -rf build $(TARGET)

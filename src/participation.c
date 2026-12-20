@@ -193,7 +193,11 @@ Result requestJoinEvent(Database *db, UserId userId, EventId eventId) {
     Event *event = findEventById(&db->events, eventId);
     Result result = RESULT_OK;
 
-    if (!event) {
+    // The account may have been deleted from another session in the meantime
+
+    if (!findUserById(&db->users, userId)) {
+        result = RESULT_NOT_LOGGED_IN;
+    } else if (!event) {
         result = RESULT_NOT_FOUND;
     } else if (isAttendingUnlocked(db, userId, eventId)) {
         result = RESULT_ALREADY_EXISTS;

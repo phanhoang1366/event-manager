@@ -1,6 +1,5 @@
 #include "session.h"
 #include "config.h"
-#include "logger.h"
 #include "storage.h"
 #include "ui.h"
 #include "user.h"
@@ -133,8 +132,6 @@ void runSession(Session *s) {
 
         if (input[0] == '\0')
             continue;
-
-        logMessage(LOG_DEBUG, s->currentUser, "Command from %s: %s", s->address, input);
 
         handleCommand(s, input);
 

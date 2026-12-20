@@ -1,0 +1,4 @@
+/build/
+/event-manager
+/data/*
+!/data/.gitkeep

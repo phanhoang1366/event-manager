@@ -49,7 +49,11 @@ Result createEvent(Database *db, UserId actorId, const EventData *data, EventId 
 
     Result result = RESULT_OK;
 
-    if (db->events.nextId == INVALID_ID) {
+    // The account may have been deleted from another session in the meantime
+
+    if (!findUserById(&db->users, actorId)) {
+        result = RESULT_NOT_LOGGED_IN;
+    } else if (db->events.nextId == INVALID_ID) {
         result = RESULT_ID_EXHAUSTED;
     } else if (reserveEvents(&db->events, db->events.count + 1) != RESULT_OK) {
         result = RESULT_OUT_OF_MEMORY;
