@@ -62,6 +62,12 @@ owner invites anyone, invitees accept with `acceptinvite`.
 - Public database functions acquire the mutex, internal ones (declared in
   `src/database_internal.h`) assume it is held; listings return malloc'd snapshots.
 
+Run the end-to-end checks (needs `nc` and a free port 8080, does not touch `data/`):
+
+```bash
+make test
+```
+
 Run the sanitizers during development:
 
 ```bash
