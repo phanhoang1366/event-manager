@@ -14,6 +14,11 @@ InputResult readLine(FILE *stream, char *buffer, size_t size) {
 
     size_t length = strlen(buffer);
 
+    // fgets never returns an empty string, so the line started with a NUL byte
+
+    if (length == 0)
+        return INPUT_ERROR;
+
     // A full buffer without a newline could be an exactly-full line or an
     // oversized one: peek one more character to tell the two apart
 
