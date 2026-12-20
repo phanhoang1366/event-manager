@@ -949,6 +949,13 @@ void handleCommand(Session *s, char *input) {
     sscanf(input, "%31s", command);
     toUpperCase(command);
 
+    UserInfo info;
+
+    if (isLoggedIn(s) && getUserById(s->db, s->currentUser, &info) != RESULT_OK) {
+        fprintf(s->out, "Your account was deleted, you have been logged out.\n");
+        logout(s);
+    }
+
     if (strcmp(command, "HELP") == 0) {
         showHelp(s);
     } else if (strcmp(command, "REGISTER") == 0) {
