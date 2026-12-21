@@ -6,6 +6,7 @@
 #include <arpa/inet.h>
 #include <errno.h>
 #include <netinet/in.h>
+#include <netinet/tcp.h>
 #include <poll.h>
 #include <signal.h>
 #include <string.h>
@@ -116,6 +117,25 @@ void freeServer(Server *server) {
     pthread_mutex_destroy(&server->mutex);
 }
 
+static void enableKeepAlive(int fd) {
+    int option = 1;
+
+    if (setsockopt(fd, SOL_SOCKET, SO_KEEPALIVE, &option, sizeof(option)) != 0) {
+        perror("setsockopt SO_KEEPALIVE");
+        return;
+    }
+
+#ifdef TCP_KEEPIDLE
+    int idle = TCP_KEEPALIVE_IDLE, 
+        interval = TCP_KEEPALIVE_INTERVAL, 
+        count = TCP_KEEPALIVE_COUNT;
+
+    setsockopt(fd, IPPROTO_TCP, TCP_KEEPIDLE, &idle, sizeof(idle));
+    setsockopt(fd, IPPROTO_TCP, TCP_KEEPINTVL, &interval, sizeof(interval));
+    setsockopt(fd, IPPROTO_TCP, TCP_KEEPCNT, &count, sizeof(count));
+#endif
+}
+
 Result acceptClient(Server *server) {
     struct sockaddr_storage address;
     socklen_t length = sizeof(address);
@@ -127,6 +147,8 @@ Result acceptClient(Server *server) {
             perror("accept");
         return RESULT_SYSTEM_ERROR;
     }
+
+    enableKeepAlive(clientFd);
 
     pthread_mutex_lock(&server->mutex);
 

@@ -28,6 +28,10 @@
 #define SERVER_BACKLOG      16
 #define MAX_CLIENTS         64
 
+#define TCP_KEEPALIVE_IDLE     60  /* idle seconds before first probe   */
+#define TCP_KEEPALIVE_INTERVAL 10  /* seconds between probes            */
+#define TCP_KEEPALIVE_COUNT    6   /* unanswered probes = dead ~2 min   */
+
 /* Input */
 
 #define INPUT_BUFFER_SIZE   2048
